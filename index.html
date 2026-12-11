@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>英文單字打字挑戰</title>
+
+  <style>
+    :root {
+      --primary: #5268e8;
+      --primary-dark: #3d50c5;
+      --text: #26324d;
+      --muted: #68758e;
+      --border: #dce4f5;
+      --green: #16865b;
+      --red: #d34848;
+      --yellow: #ffe88b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 10px;
+      color: var(--text);
+      background: linear-gradient(145deg, #eef3ff, #f9f5ff);
+      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    .container {
+      width: min(100%, 820px);
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 2px;
+      color: #394eb9;
+      font-size: clamp(1.35rem, 3.5vw, 2rem);
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(0.78rem, 2vw, 0.9rem);
+      line-height: 1.4;
+    }
+
+    .card {
+      margin-bottom: 8px;
+      padding: 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(67, 88, 150, 0.08);
+    }
+
+    .setup {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 140px;
+    }
+
+    label {
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    select,
+    button,
+    input {
+      font: inherit;
+    }
+
+    select {
+      min-height: 38px;
+      padding: 5px 9px;
+      color: var(--text);
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+    }
+
+    button {
+      min-height: 38px;
+      padding: 7px 15px;
+      border: 0;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #ffbd4a;
+      outline-offset: 3px;
+    }
+
+    button:disabled,
+    select:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .primary-button {
+      color: #fff;
+      background: var(--primary);
+    }
+
+    .primary-button:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    .secondary-button {
+      color: #46557a;
+      background: #e9eefb;
+    }
+
+    .secondary-button:hover:not(:disabled) {
+      background: #dce5fa;
+    }
+
+    .instructions {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 0.8rem;
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+
+    .stat {
+      padding: 6px;
+      background: #f5f7ff;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .stat-label {
+      display: block;
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.3;
+    }
+
+    .stat-value {
+      color: #4055c7;
+      font-size: clamp(1rem, 2.5vw, 1.25rem);
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .challenge {
+      text-align: center;
+    }
+
+    .challenge-label {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .word {
+      min-height: 1.2em;
+      margin: 3px 0;
+      overflow-wrap: anywhere;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      line-height: 1.15;
+    }
+
+    .letter-correct {
+      color: var(--green);
+    }
+
+    .letter-wrong {
+      color: var(--red);
+      text-decoration: underline;
+      text-decoration-thickness: 3px;
+    }
+
+    .letter-pending {
+      color: #a9b4ca;
+    }
+
+    .typing-label {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .typing-input {
+      width: min(100%, 400px);
+      padding: 7px 12px;
+      color: var(--text);
+      border: 2px solid #bcc9ef;
+      border-radius: 9px;
+      font-size: 1.05rem;
+      text-align: center;
+    }
+
+    .typing-input:disabled {
+      background: #f4f6fb;
+    }
+
+    .feedback {
+      min-height: 1.3em;
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .feedback.good {
+      color: var(--green);
+    }
+
+    .feedback.bad {
+      color: var(--red);
+    }
+
+    .keyboard-title {
+      margin: 0 0 2px;
+      font-size: 1rem;
+      line-height: 1.25;
+      text-align: center;
+    }
+
+    .keyboard-note {
+      margin: 0 0 6px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.35;
+      text-align: center;
+    }
+
+    .keyboard {
+      max-width: 650px;
+      margin: 0 auto;
+      padding: 8px;
+      background: #e9eef9;
+      border-radius: 12px;
+    }
+
+    .keyboard-inner {
+      width: 100%;
+    }
+
+    .keyboard-row {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      margin-bottom: 5px;
+    }
+
+    .keyboard-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .key {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      max-width: 55px;
+      height: clamp(36px, 6vh, 46px);
+      color: #4e5c77;
+      background: #fff;
+      border: 1px solid #d2dbea;
+      border-bottom-width: 3px;
+      border-radius: 7px;
+      user-select: none;
+    }
+
+    .key .upper {
+      font-size: 0.95rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .key .lower {
+      margin-top: 2px;
+      color: #8793a9;
+      font-size: 0.7rem;
+      line-height: 1;
+    }
+
+    .key.wide {
+      flex: 1.5;
+      max-width: 85px;
+      padding: 0 2px;
+      font-size: clamp(0.55rem, 1.7vw, 0.7rem);
+      font-weight: 700;
+      overflow-wrap: anywhere;
+      text-align: center;
+    }
+
+    .key.space {
+      flex: 5;
+      max-width: 300px;
+    }
+
+    .key.active {
+      color: #69500a;
+      background: var(--yellow);
+      border-color: #efc95a;
+      transform: translateY(1px);
+    }
+
+    .key.active .lower {
+      color: #8e711d;
+    }
+
+    .result {
+      display: none;
+    }
+
+    .result.visible {
+      display: block;
+    }
+
+    .result h2 {
+      margin: 0 0 3px;
+      color: #4055c7;
+      font-size: 1.15rem;
+      text-align: center;
+    }
+
+    .result-message {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .result-item {
+      padding: 8px 5px;
+      background: #f5f7ff;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      text-align: center;
+    }
+
+    .result-item strong {
+      display: block;
+      margin-top: 2px;
+      color: #4055c7;
+      font-size: 1.2rem;
+    }
+
+    .calculation {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 7px;
+      }
+
+      .card {
+        padding: 9px;
+      }
+
+      .setup {
+        gap: 6px;
+      }
+
+      .field {
+        flex: 1 1 100%;
+        min-width: 0;
+      }
+
+      .setup button {
+        flex: 1 1 0;
+      }
+
+      .instructions {
+        font-size: 0.76rem;
+      }
+
+      .keyboard-row {
+        gap: 3px;
+        margin-bottom: 4px;
+      }
+
+      .key {
+        height: 38px;
+      }
+
+      .key .upper {
+        font-size: 0.85rem;
+      }
+
+      .key .lower {
+        font-size: 0.65rem;
+      }
+    }
+
+    @media (max-height: 700px) {
+      body {
+        padding-top: 6px;
+        padding-bottom: 6px;
+      }
+
+      header {
+        margin-bottom: 5px;
+      }
+
+      .card {
+        margin-bottom: 5px;
+        padding: 8px;
+      }
+
+      .instructions,
+      .keyboard-note {
+        margin-top: 4px;
+        margin-bottom: 4px;
+      }
+
+      .stats {
+        margin-bottom: 5px;
+      }
+
+      .stat {
+        padding: 4px;
+      }
+
+      .word {
+        font-size: clamp(1.8rem, 5vw, 2.6rem);
+      }
+
+      .keyboard {
+        padding: 6px;
+      }
+
+      .key {
+        height: 34px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+
+    <header>
+      <h1>⌨️ 英文單字打字挑戰</h1>
+      <p class="subtitle">練習英文單字和打字，一起挑戰吧！</p>
+    </header>
+
+    <section class="card" aria-label="測驗設定">
+      <div class="setup">
+        <div class="field">
+          <label for="duration">選擇測驗時間</label>
+
+          <select id="duration">
+            <option value="3">3 分鐘</option>
+            <option value="5">5 分鐘</option>
+            <option value="8">8 分鐘</option>
+            <option value="10">10 分鐘</option>
+          </select>
+        </div>
+
+        <button
+          id="startButton"
+          class="primary-button"
+          type="button"
+        >
+          開始測驗
+        </button>
+
+        <button
+          id="resetButton"
+          class="secondary-button"
+          type="button"
+        >
+          重新設定
+        </button>
+      </div>
+
+      <p class="instructions">
+        按下「開始測驗」立即計時。打完單字後按
+        <strong>Enter 鍵</strong>送出；
+        打錯可用 Backspace 修改。不區分大小寫。
+      </p>
+    </section>
+
+    <section class="card" aria-label="打字測驗">
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-label">剩餘時間</span>
+          <span class="stat-value" id="timer">03:00</span>
+        </div>
+
+        <div class="stat">
+          <span class="stat-label">答對單字</span>
+          <span class="stat-value" id="correctCount">0</span>
+        </div>
+
+        <div class="stat">
+          <span class="stat-label">已作答</span>
+          <span class="stat-value" id="attemptCount">0</span>
+        </div>
+      </div>
+
+      <div class="challenge">
+        <p class="challenge-label">請輸入這個英文單字</p>
+
+        <div class="word" id="wordDisplay" aria-live="polite">
+          準備好了嗎？
+        </div>
+
+        <!-- 使用表單，讓實體鍵盤或裝置鍵盤的 Enter 可以送出 -->
+        <form id="typingForm">
+          <label class="typing-label" for="typingInput">
+            在這裡輸入英文單字
+          </label>
+
+          <input
+            id="typingInput"
+            class="typing-input"
+            type="text"
+            placeholder="按「開始測驗」後輸入"
+            autocomplete="off"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            inputmode="text"
+            enterkeyhint="done"
+            disabled
+          >
+        </form>
+
+        <p id="feedback" class="feedback" aria-live="polite">
+          選好時間，一起挑戰吧！
+        </p>
+      </div>
+    </section>
+
+    <section class="card" aria-label="英文鍵盤位置提示">
+      <h2 class="keyboard-title">鍵盤位置小幫手</h2>
+
+      <p class="keyboard-note">
+        字母鍵顯示大小寫；黃色表示建議按的鍵。
+        下方為位置提示，請使用實體鍵盤或裝置鍵盤作答。
+      </p>
+
+      <div class="keyboard">
+        <div class="keyboard-inner" id="keyboard"></div>
+      </div>
+    </section>
+
+    <section
+      class="card result"
+      id="result"
+      aria-labelledby="resultTitle"
+      aria-live="polite"
+    >
+      <h2 id="resultTitle">🎉 測驗完成！</h2>
+
+      <p class="result-message">
+        每一次練習，都是進步的開始！
+      </p>
+
+      <div class="result-grid">
+        <div class="result-item">
+          打字速度
+          <strong id="resultWpm">0.0</strong>
+          WPM
+        </div>
+
+        <div class="result-item">
+          答對單字
+          <strong id="resultCorrect">0</strong>
+          個
+        </div>
+
+        <div class="result-item">
+          單字正確率
+          <strong id="resultAccuracy">0%</strong>
+          答對 ÷ 已作答
+        </div>
+      </div>
+
+      <p class="calculation" id="calculation"></p>
+    </section>
+
+  </main>
+
+  <script>
+    "use strict";
+
+    // 100 個不重複的國小常見英文單字。
+    const WORDS = [
+      "apple", "banana", "orange", "grape", "lemon",
+      "peach", "pear", "melon", "mango", "cake",
+
+      "bread", "rice", "milk", "water", "juice",
+      "egg", "fish", "meat", "soup", "tea",
+
+      "cat", "dog", "bird", "duck", "frog",
+      "rabbit", "tiger", "lion", "monkey", "bear",
+
+      "red", "blue", "green", "yellow", "pink",
+      "black", "white", "brown", "purple", "gray",
+
+      "one", "two", "three", "four", "five",
+      "six", "seven", "eight", "nine", "ten",
+
+      "book", "pencil", "eraser", "ruler", "bag",
+      "desk", "chair", "school", "teacher", "friend",
+
+      "father", "mother", "brother", "sister", "baby",
+      "family", "boy", "girl", "man", "woman",
+
+      "head", "hand", "foot", "eye", "ear",
+      "nose", "mouth", "face", "arm", "leg",
+
+      "sun", "moon", "star", "rain", "cloud",
+      "tree", "flower", "grass", "wind", "sky",
+
+      "happy", "sad", "big", "small", "good",
+      "hot", "cold", "play", "read", "jump"
+    ];
+
+    const durationSelect = document.getElementById("duration");
+    const startButton = document.getElementById("startButton");
+    const resetButton = document.getElementById("resetButton");
+
+    const typingForm = document.getElementById("typingForm");
+    const typingInput = document.getElementById("typingInput");
+    const wordDisplay = document.getElementById("wordDisplay");
+    const feedback = document.getElementById("feedback");
+
+    const timerDisplay = document.getElementById("timer");
+    const correctCountDisplay = document.getElementById("correctCount");
+    const attemptCountDisplay = document.getElementById("attemptCount");
+
+    const keyboard = document.getElementById("keyboard");
+    const resultSection = document.getElementById("result");
+
+    const resultWpm = document.getElementById("resultWpm");
+    const resultCorrect = document.getElementById("resultCorrect");
+    const resultAccuracy = document.getElementById("resultAccuracy");
+    const calculation = document.getElementById("calculation");
+
+    const state = {
+      running: false,
+      durationSeconds: 180,
+      deadline: 0,
+      timerId: null,
+      shuffledWords: [],
+      wordIndex: 0,
+      currentWord: "",
+      correctWords: 0,
+      attemptedWords: 0,
+      correctCharacters: 0
+    };
+
+    // Fisher-Yates 洗牌。
+    function shuffleWords(words) {
+      const result = [...words];
+
+      for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+      }
+
+      return result;
+    }
+
+    function nextWord() {
+      // 100 題都出過後重新洗牌。
+      if (state.wordIndex >= state.shuffledWords.length) {
+        state.shuffledWords = shuffleWords(WORDS);
+        state.wordIndex = 0;
+      }
+
+      state.currentWord = state.shuffledWords[state.wordIndex];
+      state.wordIndex += 1;
+
+      renderWord();
+      updateKeyboard();
+    }
+
+    function formatTime(totalSeconds) {
+      const safeSeconds = Math.max(0, Math.ceil(totalSeconds));
+      const minutes = Math.floor(safeSeconds / 60);
+      const seconds = safeSeconds % 60;
+
+      return (
+        String(minutes).padStart(2, "0") +
+        ":" +
+        String(seconds).padStart(2, "0")
+      );
+    }
+
+    function setFeedback(message, type = "") {
+      feedback.textContent = message;
+      feedback.className = "feedback";
+
+      if (type) {
+        feedback.classList.add(type);
+      }
+    }
+
+    function renderWord() {
+      wordDisplay.textContent = "";
+
+      const typed = typingInput.value.toLowerCase();
+      const target = state.currentWord;
+
+      for (let i = 0; i < target.length; i++) {
+        const span = document.createElement("span");
+        span.textContent = target[i];
+
+        if (i >= typed.length) {
+          span.className = "letter-pending";
+        } else if (typed[i] === target[i]) {
+          span.className = "letter-correct";
+        } else {
+          span.className = "letter-wrong";
+        }
+
+        wordDisplay.appendChild(span);
+      }
+    }
+
+    function createLetterKey(letter) {
+      const key = document.createElement("div");
+      key.className = "key";
+      key.dataset.key = letter;
+
+      const upper = document.createElement("span");
+      upper.className = "upper";
+      upper.textContent = letter.toUpperCase();
+
+      const lower = document.createElement("span");
+      lower.className = "lower";
+      lower.textContent = letter.toLowerCase();
+
+      key.append(upper, lower);
+      return key;
+    }
+
+    function createWideKey(label, name, extraClass = "") {
+      const key = document.createElement("div");
+      key.className = "key wide";
+
+      if (extraClass) {
+        key.classList.add(extraClass);
+      }
+
+      key.dataset.key = name;
+      key.textContent = label;
+
+      return key;
+    }
+
+    function buildKeyboard() {
+      keyboard.textContent = "";
+
+      const row1 = document.createElement("div");
+      row1.className = "keyboard-row";
+
+      for (const letter of "qwertyuiop") {
+        row1.appendChild(createLetterKey(letter));
+      }
+
+      const row2 = document.createElement("div");
+      row2.className = "keyboard-row";
+
+      for (const letter of "asdfghjkl") {
+        row2.appendChild(createLetterKey(letter));
+      }
+
+      const row3 = document.createElement("div");
+      row3.className = "keyboard-row";
+
+      row3.appendChild(createWideKey("Shift", "shift"));
+
+      for (const letter of "zxcvbnm") {
+        row3.appendChild(createLetterKey(letter));
+      }
+
+      row3.appendChild(createWideKey("Backspace", "backspace"));
+
+      const row4 = document.createElement("div");
+      row4.className = "keyboard-row";
+
+      row4.appendChild(
+        createWideKey("空白鍵 Space", "space", "space")
+      );
+
+      row4.appendChild(
+        createWideKey("Enter", "enter")
+      );
+
+      keyboard.append(row1, row2, row3, row4);
+    }
+
+    function updateKeyboard() {
+      const keys = keyboard.querySelectorAll(".key");
+
+      keys.forEach(function (key) {
+        key.classList.remove("active");
+      });
+
+      if (!state.running || !state.currentWord) {
+        return;
+      }
+
+      const typed = typingInput.value.toLowerCase();
+      let nextKey;
+
+      // 有錯字或輸入過長時，提示使用 Backspace。
+      const hasMistake = [...typed].some(function (letter, index) {
+        return letter !== state.currentWord[index];
+      });
+
+      if (hasMistake) {
+        nextKey = "backspace";
+      } else if (typed.length >= state.currentWord.length) {
+        nextKey = "enter";
+      } else {
+        nextKey = state.currentWord[typed.length];
+      }
+
+      keys.forEach(function (key) {
+        if (key.dataset.key === nextKey) {
+          key.classList.add("active");
+        }
+      });
+    }
+
+    function updateStats() {
+      correctCountDisplay.textContent = state.correctWords;
+      attemptCountDisplay.textContent = state.attemptedWords;
+    }
+
+    function scoreAnswer(answer) {
+      const normalized = answer.trim().toLowerCase();
+
+      if (!normalized) {
+        return false;
+      }
+
+      state.attemptedWords += 1;
+
+      const isCorrect = normalized === state.currentWord;
+
+      if (isCorrect) {
+        state.correctWords += 1;
+
+        // 只計入完全拼對的單字字母數，不計空白。
+        state.correctCharacters += state.currentWord.length;
+      }
+
+      updateStats();
+      return isCorrect;
+    }
+
+    function submitAnswer(answer) {
+      if (!state.running || !answer.trim()) {
+        return;
+      }
+
+      const correctWord = state.currentWord;
+      const isCorrect = scoreAnswer(answer);
+
+      if (isCorrect) {
+        setFeedback("答對了！繼續加油！", "good");
+      } else {
+        setFeedback(
+          "這題的正確拼法是 " + correctWord + "，下一題再加油！",
+          "bad"
+        );
+      }
+
+      typingInput.value = "";
+      nextWord();
+    }
+
+    function updateTimer() {
+      if (!state.running) {
+        return;
+      }
+
+      const remaining = (state.deadline - performance.now()) / 1000;
+
+      if (remaining <= 0) {
+        finishTest();
+        return;
+      }
+
+      timerDisplay.textContent = formatTime(remaining);
+    }
+
+    function startTest() {
+      if (state.running) {
+        return;
+      }
+
+      state.durationSeconds = Number(durationSelect.value) * 60;
+      state.deadline = performance.now() + state.durationSeconds * 1000;
+      state.running = true;
+
+      state.shuffledWords = shuffleWords(WORDS);
+      state.wordIndex = 0;
+      state.correctWords = 0;
+      state.attemptedWords = 0;
+      state.correctCharacters = 0;
+
+      typingInput.value = "";
+      typingInput.disabled = false;
+      durationSelect.disabled = true;
+      startButton.disabled = true;
+
+      resultSection.classList.remove("visible");
+
+      updateStats();
+      timerDisplay.textContent = formatTime(state.durationSeconds);
+      setFeedback("開始囉！輸入單字後按 Enter 鍵。");
+
+      nextWord();
+      typingInput.focus();
+
+      state.timerId = window.setInterval(updateTimer, 100);
+    }
+
+    function finishTest() {
+      if (!state.running) {
+        return;
+      }
+
+      window.clearInterval(state.timerId);
+      state.timerId = null;
+
+      // 時間到時，輸入框尚有內容就算作最後一題。
+      const lastAnswer = typingInput.value.trim();
+
+      if (lastAnswer) {
+        scoreAnswer(lastAnswer);
+      }
+
+      state.running = false;
+      typingInput.disabled = true;
+      durationSelect.disabled = false;
+      startButton.disabled = false;
+
+      timerDisplay.textContent = "00:00";
+
+      const minutes = state.durationSeconds / 60;
+
+      // 完全拼對的單字字母數 ÷ 5 ÷ 測驗分鐘數。
+      const wpm = (state.correctCharacters / 5) / minutes;
+
+      const accuracy = state.attemptedWords > 0
+        ? (state.correctWords / state.attemptedWords) * 100
+        : 0;
+
+      resultWpm.textContent = wpm.toFixed(1);
+      resultCorrect.textContent = state.correctWords;
+      resultAccuracy.textContent = accuracy.toFixed(1) + "%";
+
+      calculation.textContent =
+        "速度計算：完全拼對的單字共有 " +
+        state.correctCharacters +
+        " 個字母，不計空白；" +
+        "打字速度 = 正確字母數 ÷ 5 ÷ 測驗分鐘數。" +
+        "單字正確率 = 答對單字數 ÷ 已作答單字數。" +
+        "時間到時，輸入框內尚未送出的內容也會算作最後一題。";
+
+      setFeedback("時間到！請查看下方的測驗結果。");
+      updateKeyboard();
+      resultSection.classList.add("visible");
+    }
+
+    function resetTest() {
+      if (
+        state.running &&
+        !window.confirm("測驗正在進行中，確定要重新設定嗎？")
+      ) {
+        return;
+      }
+
+      window.clearInterval(state.timerId);
+
+      state.running = false;
+      state.timerId = null;
+      state.currentWord = "";
+      state.correctWords = 0;
+      state.attemptedWords = 0;
+      state.correctCharacters = 0;
+
+      typingInput.value = "";
+      typingInput.disabled = true;
+      durationSelect.disabled = false;
+      startButton.disabled = false;
+
+      timerDisplay.textContent = formatTime(
+        Number(durationSelect.value) * 60
+      );
+
+      wordDisplay.textContent = "準備好了嗎？";
+      resultSection.classList.remove("visible");
+
+      updateStats();
+      updateKeyboard();
+      setFeedback("選好時間，一起挑戰吧！");
+    }
+
+    startButton.addEventListener("click", startTest);
+    resetButton.addEventListener("click", resetTest);
+
+    durationSelect.addEventListener("change", function () {
+      if (!state.running) {
+        timerDisplay.textContent = formatTime(
+          Number(durationSelect.value) * 60
+        );
+      }
+    });
+
+    // 不允許貼上答案。
+    typingInput.addEventListener("paste", function (event) {
+      event.preventDefault();
+      setFeedback("請自己輸入單字，不使用貼上功能。", "bad");
+    });
+
+    // 實體鍵盤輸入時，時間到就先結束測驗。
+    typingInput.addEventListener("keydown", function (event) {
+      if (!state.running || event.isComposing) {
+        return;
+      }
+
+      if (performance.now() >= state.deadline) {
+        event.preventDefault();
+        finishTest();
+        return;
+      }
+
+      // 空白鍵不送出答案，也不加入空白字元。
+      if (event.key === " ") {
+        event.preventDefault();
+      }
+    });
+
+    // 按 Enter 提交表單，不重新載入網頁。
+    typingForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      if (!state.running) {
+        return;
+      }
+
+      if (performance.now() >= state.deadline) {
+        finishTest();
+        return;
+      }
+
+      submitAnswer(typingInput.value);
+      typingInput.focus();
+    });
+
+    // 只保留英文字母；空白鍵不送出答案。
+    function updateInput() {
+      if (!state.running) {
+        return;
+      }
+
+      if (performance.now() >= state.deadline) {
+        finishTest();
+        return;
+      }
+
+      typingInput.value = typingInput.value.replace(/[^a-zA-Z]/g, "");
+
+      renderWord();
+      updateKeyboard();
+    }
+
+    typingInput.addEventListener("input", function (event) {
+      if (!event.isComposing) {
+        updateInput();
+      }
+    });
+
+    // 輸入法組字結束後再處理輸入內容。
+    typingInput.addEventListener("compositionend", updateInput);
+
+    buildKeyboard();
+  </script>
+</body>
+</html>
